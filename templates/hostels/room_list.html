@@ -1,0 +1,82 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="space-y-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'hostel_list' %}" class="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-white transition-all">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <div>
+                <h1 class="text-3xl font-bold text-white">{{ block.name }} Rooms</h1>
+                <p class="text-gray-500">Managing {{ block.rooms.count }} rooms in this block</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <div class="glass px-4 py-2 rounded-xl flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Available</span>
+                </div>
+                <div class="flex items-center gap-2 border-l border-white/10 pl-3">
+                    <div class="w-2 h-2 rounded-full bg-rose-500"></div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Full</span>
+                </div>
+            </div>
+            {% if user.is_admin %}
+            <button class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition-all text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-plus"></i> Add Room
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        {% for room in rooms %}
+        <div class="glass-card p-6 rounded-[2rem] relative group border {% if room.is_available %}border-emerald-500/10 hover:border-emerald-500/30{% else %}border-rose-500/10 hover:border-rose-500/30{% endif %}">
+            <div class="flex justify-between items-start mb-6">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-sm font-bold text-white">
+                    {{ room.room_number }}
+                </div>
+                <span class="px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest 
+                    {% if room.is_available %}bg-emerald-500/10 text-emerald-400{% else %}bg-rose-500/10 text-rose-400{% endif %}">
+                    {% if room.is_available %}Available{% else %}Full{% endif %}
+                </span>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-500">Capacity</span>
+                    <span class="text-gray-300 font-bold">{{ room.capacity }} Beds</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-500">Occupancy</span>
+                    <span class="text-gray-300 font-bold">{{ room.occupancy }} / {{ room.capacity }}</span>
+                </div>
+                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-1000 
+                        {% if room.is_available %}bg-emerald-500{% else %}bg-rose-500{% endif %}"
+                        style="width: {% widthratio room.occupancy room.capacity 100 %}%">
+                    </div>
+                </div>
+                
+                <div class="pt-4 flex items-center justify-between">
+                    <p class="text-sm font-bold text-indigo-400">${{ room.price_per_semester }}<span class="text-[10px] text-gray-500 font-normal">/sem</span></p>
+                    {% if user.is_student and room.is_available %}
+                    <a href="{% url 'apply_room' room.id %}" class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-xs hover:bg-indigo-700 transition-all">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                    {% elif not room.is_available %}
+                    <span class="px-3 py-2 rounded-lg bg-rose-500/10 text-rose-400 text-[10px] font-bold uppercase tracking-wider">Full</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-20 text-center">
+            <p class="text-gray-500">No rooms found in this block.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

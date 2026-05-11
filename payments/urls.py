@@ -1,0 +1,7 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.payment_history, name='payment_history'),
+    path('pay/<int:booking_id>/', views.process_payment, name='process_payment'),
+]

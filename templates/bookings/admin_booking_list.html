@@ -1,0 +1,94 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="space-y-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-white">All Bookings</h1>
+            <p class="text-gray-500">Monitor and manage all student room applications</p>
+        </div>
+        <div class="flex gap-3">
+            <button class="px-6 py-2.5 rounded-xl glass hover:bg-white/10 transition-all text-sm font-bold flex items-center gap-2">
+                <i class="fas fa-filter"></i> All Status
+            </button>
+            <button class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 transition-all text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-file-export"></i> Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="glass-card rounded-[2rem] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-[11px] font-bold text-gray-500 uppercase tracking-widest bg-white/[0.02]">
+                        <th class="px-8 py-5">Student</th>
+                        <th class="px-8 py-5">Room</th>
+                        <th class="px-8 py-5">Year/Semester</th>
+                        <th class="px-8 py-5">Date</th>
+                        <th class="px-8 py-5">Status</th>
+                        <th class="px-8 py-5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {% for booking in bookings %}
+                    <tr class="hover:bg-white/[0.02] transition-colors group">
+                        <td class="px-8 py-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-[10px] font-bold text-indigo-400">
+                                    {{ booking.student.username|slice:":2"|upper }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-white">{{ booking.student.get_full_name|default:booking.student.username }}</p>
+                                    <p class="text-[10px] text-gray-500">Reg: {{ booking.student.student_profile.reg_number }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <p class="text-sm font-medium text-gray-300">{{ booking.room.room_number }}</p>
+                            <p class="text-[10px] text-gray-500">{{ booking.room.block.name }}</p>
+                        </td>
+                        <td class="px-8 py-5 text-xs text-gray-400">
+                            {{ booking.academic_year }}<br>
+                            <span class="text-indigo-400/70">{{ booking.semester }}</span>
+                        </td>
+                        <td class="px-8 py-5 text-xs text-gray-500">
+                            {{ booking.application_date|date:"M d, Y" }}
+                        </td>
+                        <td class="px-8 py-5">
+                            {% if booking.status == 'PENDING' %}
+                            <span class="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-500 border border-amber-500/20">Pending</span>
+                            {% elif booking.status == 'APPROVED' %}
+                            <span class="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Approved</span>
+                            {% elif booking.status == 'REJECTED' %}
+                            <span class="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            {% if booking.status == 'PENDING' %}
+                            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a href="{% url 'approve_booking' booking.id %}" class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all flex items-center justify-center" title="Approve">
+                                    <i class="fas fa-check text-xs"></i>
+                                </a>
+                                <a href="{% url 'reject_booking' booking.id %}" class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center" title="Reject">
+                                    <i class="fas fa-times text-xs"></i>
+                                </a>
+                            </div>
+                            {% else %}
+                            <span class="text-xs text-gray-500">{{ booking.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-8 py-20 text-center text-gray-500">
+                            No room applications found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

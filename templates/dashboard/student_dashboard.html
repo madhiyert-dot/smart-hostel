@@ -1,0 +1,214 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="space-y-8">
+    <!-- Student Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-6">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-indigo-600 to-purple-600 p-[3px] shadow-2xl shadow-indigo-500/20">
+                <div class="w-full h-full rounded-[21px] overflow-hidden bg-slate-900">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.username }}" class="w-full h-full object-cover" alt="Avatar">
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold text-white">Hello, {{ user.first_name|default:user.username }}! 👋</h1>
+                {% if has_student_profile %}
+                <p class="text-gray-500">Student ID: <span class="text-indigo-400 font-mono">{{ student_profile.reg_number }}</span> • {{ student_profile.course }}</p>
+                {% else %}
+                <p class="text-gray-500">Welcome to Smart Hostel Management System</p>
+                {% endif %}
+                <div class="flex gap-2 mt-2">
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase tracking-wider border border-emerald-500/20">Active Student</span>
+                    {% if booking %}
+                    <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider">Allocated</span>
+                    {% else %}
+                    <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-wider border border-amber-500/20">No Allocation</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button class="px-6 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition-all text-sm font-bold flex items-center gap-2 border border-white/10">
+                <i class="fas fa-edit"></i> Edit Profile
+            </button>
+            <button class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition-all text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-plus"></i> New Complaint
+            </button>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Room Info Card -->
+        <div class="lg:col-span-2 space-y-8">
+            {% if booking %}
+            <div class="glass-card p-8 rounded-[2.5rem] relative overflow-hidden group">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl group-hover:bg-indigo-600/20 transition-all"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-bold text-white">Room Information</h3>
+                        <span class="px-4 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-widest">Allocated</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium mb-1 uppercase tracking-wider">Hostel Block</p>
+                            <p class="text-xl font-bold text-white">{{ booking.room.block.name }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium mb-1 uppercase tracking-wider">Room No.</p>
+                            <p class="text-xl font-bold text-white">{{ booking.room.room_number }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium mb-1 uppercase tracking-wider">Room Type</p>
+                            <p class="text-xl font-bold text-white">{{ booking.room.capacity }} Sharing</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium mb-1 uppercase tracking-wider">Academic Year</p>
+                            <p class="text-xl font-bold text-white">{{ booking.academic_year }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-10 p-6 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
+                                <i class="fas fa-calendar-check text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-white">Allocated on {{ booking.allocation.allocated_at|date:"M d, Y" }}</p>
+                                <p class="text-xs text-gray-500">{{ booking.semester }}</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'my_bookings' %}" class="w-10 h-10 rounded-xl glass hover:bg-white/10 flex items-center justify-center text-indigo-400">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="glass-card p-8 rounded-[2.5rem] relative overflow-hidden group">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-amber-600/10 rounded-full blur-3xl group-hover:bg-amber-600/20 transition-all"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-bold text-white">Room Information</h3>
+                        <span class="px-4 py-1 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase tracking-widest">Not Allocated</span>
+                    </div>
+                    
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-400 text-2xl mx-auto mb-4">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2">No Room Allocated Yet</h4>
+                        <p class="text-gray-500 mb-6">You haven't been allocated a room yet. Check your booking status or apply for a room.</p>
+                        <div class="flex gap-3 justify-center">
+                            <a href="{% url 'my_bookings' %}" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all">
+                                View My Bookings
+                            </a>
+                            <a href="{% url 'hostel_list' %}" class="px-6 py-3 rounded-xl glass hover:bg-white/10 text-gray-300 text-sm font-bold transition-all">
+                                Browse Rooms
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Payment Status -->
+                <div class="glass-card p-8 rounded-[2rem]">
+                    <h3 class="text-lg font-bold text-white mb-6">Financial Summary</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500">Total Hostel Fee</span>
+                            <span class="text-white font-bold">$1,200.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500">Amount Paid</span>
+                            <span class="text-emerald-400 font-bold">$1,200.00</span>
+                        </div>
+                        <div class="h-[1px] bg-white/5"></div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500">Balance</span>
+                            <span class="text-indigo-400 font-bold">$0.00</span>
+                        </div>
+                        <button class="w-full py-3 rounded-xl glass hover:bg-white/10 text-sm font-bold transition-all text-gray-300 mt-4">
+                            Download Receipt
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upcoming Announcements -->
+                <div class="glass-card p-8 rounded-[2rem]">
+                    <h3 class="text-lg font-bold text-white mb-6">Announcements</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10">
+                            <p class="text-xs text-indigo-400 font-bold mb-1">Hostel Meeting</p>
+                            <p class="text-sm text-gray-300 font-medium">Monthly safety orientation for all residents.</p>
+                            <p class="text-[10px] text-gray-500 mt-2">Tomorrow • 4:00 PM</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/[0.02] border border-white/5">
+                            <p class="text-xs text-gray-500 font-bold mb-1">Maintenance</p>
+                            <p class="text-sm text-gray-400 font-medium">Wi-Fi upgrade in Block Silver.</p>
+                            <p class="text-[10px] text-gray-500 mt-2">Nov 15 • 9:00 AM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart ID & Actions -->
+        <div class="space-y-8">
+            <div class="glass-card p-8 rounded-[2.5rem] text-center flex flex-col items-center">
+                <h3 class="text-xl font-bold text-white mb-2">Smart Identity</h3>
+                <p class="text-xs text-gray-500 mb-8 uppercase tracking-widest">Scan for Entry/Exit</p>
+                
+                <div class="w-48 h-48 bg-white p-4 rounded-[2rem] shadow-2xl shadow-indigo-500/10 mb-8 relative">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ user.username }}" class="w-full h-full grayscale" alt="QR Code">
+                    <div class="absolute inset-0 border-2 border-indigo-500 rounded-[2rem] animate-pulse"></div>
+                </div>
+                
+                <p class="text-sm font-bold text-white mb-1">{{ user.get_full_name|default:user.username }}</p>
+                {% if has_student_profile %}
+                <p class="text-[10px] text-gray-500 font-mono">{{ student_profile.reg_number }}</p>
+                {% else %}
+                <p class="text-[10px] text-gray-500">No Student Profile</p>
+                {% endif %}
+                
+                <div class="mt-8 flex gap-2 w-full">
+                    <button class="flex-1 py-3 rounded-xl bg-white/5 text-gray-300 text-xs font-bold border border-white/10">
+                        <i class="fas fa-qrcode mr-2"></i> Save ID
+                    </button>
+                    <button class="flex-1 py-3 rounded-xl bg-white/5 text-gray-300 text-xs font-bold border border-white/10">
+                        <i class="fas fa-share-alt mr-2"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-[2.5rem]">
+                <h3 class="text-lg font-bold text-white mb-6">Quick Support</h3>
+                <div class="space-y-4">
+                    <a href="#" class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-300">Repair Request</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-600 group-hover:text-white transition-all"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-300">Emergency Alert</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-600 group-hover:text-white transition-all"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

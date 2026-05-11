@@ -1,0 +1,86 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="space-y-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-white">My Bookings</h1>
+            <p class="text-gray-500">Track your room applications and active allocations</p>
+        </div>
+        <a href="{% url 'hostel_list' %}" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition-all text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+            <i class="fas fa-plus"></i> New Application
+        </a>
+    </div>
+
+    <div class="glass-card rounded-[2rem] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-[11px] font-bold text-gray-500 uppercase tracking-widest bg-white/[0.02]">
+                        <th class="px-8 py-5">Room Details</th>
+                        <th class="px-8 py-5">Academic Year</th>
+                        <th class="px-8 py-5">Semester</th>
+                        <th class="px-8 py-5">Status</th>
+                        <th class="px-8 py-5">Application Date</th>
+                        <th class="px-8 py-5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {% for booking in bookings %}
+                    <tr class="hover:bg-white/[0.02] transition-colors group">
+                        <td class="px-8 py-5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                                    <i class="fas fa-door-open"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-white">{{ booking.room.room_number }}</p>
+                                    <p class="text-xs text-gray-500">{{ booking.room.block.name }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5 text-sm text-gray-300">
+                            {{ booking.academic_year }}
+                        </td>
+                        <td class="px-8 py-5 text-sm text-gray-300">
+                            {{ booking.semester }}
+                        </td>
+                        <td class="px-8 py-5">
+                            {% if booking.status == 'PENDING' %}
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-500 border border-amber-500/20">Pending</span>
+                            {% elif booking.status == 'APPROVED' %}
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Approved</span>
+                            {% elif booking.status == 'REJECTED' %}
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">Rejected</span>
+                            {% else %}
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-gray-400 border border-white/10">{{ booking.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-8 py-5 text-sm text-gray-500">
+                            {{ booking.application_date|date:"M d, Y" }}
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            {% if booking.status == 'APPROVED' %}
+                            <a href="{% url 'process_payment' booking.id %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all inline-block shadow-lg shadow-emerald-500/20">
+                                Pay Now
+                            </a>
+                            {% else %}
+                            <button class="w-8 h-8 rounded-lg glass flex items-center justify-center text-gray-500 hover:text-white transition-all ml-auto">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-8 py-20 text-center text-gray-500">
+                            You haven't made any bookings yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

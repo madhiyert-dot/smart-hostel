@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex min-h-screen bg-[#020617]">
+    <!-- Sidebar -->
+    <aside class="w-72 glass border-r border-white/5 hidden lg:flex flex-col sticky top-0 h-screen">
+        <div class="p-8">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fas fa-hotel"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-white">Smart<span class="text-indigo-400">Hostel</span></span>
+            </div>
+
+            <nav class="space-y-2">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-2">Main Menu</p>
+                
+                <a href="{% url 'dashboard' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if request.resolver_match.url_name == 'dashboard' %}active text-white{% endif %}">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+
+                {% if user.is_admin or user.is_manager %}
+                <a href="{% url 'student_list' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'students' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-users w-5"></i>
+                    <span class="font-medium">Students</span>
+                </a>
+                <a href="{% url 'hostel_list' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'hostels' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-door-open w-5"></i>
+                    <span class="font-medium">Rooms</span>
+                </a>
+                <a href="{% url 'admin_booking_list' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'bookings' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    <span class="font-medium">Bookings</span>
+                </a>
+                {% else %}
+                <a href="{% url 'my_bookings' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'bookings' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-bed w-5"></i>
+                    <span class="font-medium">My Room</span>
+                </a>
+                <a href="{% url 'payment_history' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'payments' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-file-invoice-dollar w-5"></i>
+                    <span class="font-medium">Payments</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'complaint_list' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all {% if 'complaints' in request.path %}active text-white{% endif %}">
+                    <i class="fas fa-exclamation-circle w-5"></i>
+                    <span class="font-medium">Complaints</span>
+                </a>
+
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-10 mb-4 ml-2">System</p>
+                
+                <a href="#" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all">
+                    <i class="fas fa-cog w-5"></i>
+                    <span class="font-medium">Settings</span>
+                </a>
+                <a href="{% url 'logout' %}" class="sidebar-item flex items-center gap-4 px-4 py-3 rounded-xl text-rose-400 hover:bg-rose-500/10 transition-all mt-auto">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span class="font-medium">Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="mt-auto p-6">
+            <div class="glass-card p-4 rounded-2xl border border-white/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-indigo-500/20">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.username }}" alt="Profile">
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-bold text-white truncate">{{ user.get_full_name|default:user.username }}</p>
+                        <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">{{ user.role }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto max-h-screen">
+        <!-- Top Header -->
+        <header class="glass sticky top-0 z-30 px-8 py-4 flex justify-between items-center border-b border-white/5">
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden text-gray-400"><i class="fas fa-bars"></i></button>
+                <div class="relative hidden md:block">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                    <input type="text" class="bg-white/5 border border-white/10 rounded-xl py-2 pl-10 pr-4 text-sm text-white w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all" placeholder="Search anything...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2">
+                    {% if user.is_admin or user.is_manager %}
+                    <a href="{% url 'notifications' %}" class="w-10 h-10 rounded-xl glass hover:bg-white/10 flex items-center justify-center text-gray-400 relative transition-all">
+                        <i class="fas fa-bell"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-[#020617]"></span>
+                    </a>
+                    {% else %}
+                    <button class="w-10 h-10 rounded-xl glass hover:bg-white/10 flex items-center justify-center text-gray-400 relative">
+                        <i class="fas fa-bell"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-[#020617]"></span>
+                    </button>
+                    {% endif %}
+                    <button class="w-10 h-10 rounded-xl glass hover:bg-white/10 flex items-center justify-center text-gray-400">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                </div>
+                <div class="h-8 w-[1px] bg-white/10"></div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs font-bold text-white">{{ user.username }}</p>
+                        <p class="text-[10px] text-gray-500">{{ user.email }}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 p-[2px]">
+                        <div class="w-full h-full rounded-[10px] overflow-hidden bg-slate-900">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.username }}" alt="Avatar">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="p-8">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-6 p-4 rounded-2xl glass border-l-4 {% if message.tags == 'success' %}border-green-500 bg-green-500/10 text-green-400{% else %}border-rose-500 bg-rose-500/10 text-rose-400{% endif %} flex items-center gap-3 animate-fade-in">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

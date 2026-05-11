@@ -1,0 +1,67 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto py-8">
+    <div class="flex items-center gap-4 mb-8">
+        <a href="{% url 'my_bookings' %}" class="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-white transition-all">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h1 class="text-3xl font-bold text-white">Finalize Payment</h1>
+    </div>
+
+    <div class="glass-card p-10 rounded-[2.5rem] border border-white/10">
+        <div class="mb-10 p-6 rounded-2xl bg-indigo-500/5 border border-indigo-500/10">
+            <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-widest mb-4">Payment Summary</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Room</span>
+                    <span class="text-white font-medium">{{ booking.room.room_number }} ({{ booking.room.block.name }})</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Period</span>
+                    <span class="text-white font-medium">{{ booking.academic_year }} - {{ booking.semester }}</span>
+                </div>
+                <div class="h-[1px] bg-white/5 my-2"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-300 font-bold">Total Amount Due</span>
+                    <span class="text-2xl font-black text-white">${{ booking.room.price_per_semester }}</span>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="amount" value="{{ booking.room.price_per_semester }}">
+            
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-300 ml-1">Payment Method</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="method" value="CARD" checked class="hidden peer">
+                        <div class="p-6 rounded-2xl glass border border-white/10 flex flex-col items-center gap-3 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all">
+                            <i class="fas fa-credit-card text-2xl text-gray-500 group-hover:text-indigo-400 transition-colors"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Card</span>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="method" value="MOBILE_MONEY" class="hidden peer">
+                        <div class="p-6 rounded-2xl glass border border-white/10 flex flex-col items-center gap-3 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition-all">
+                            <i class="fas fa-mobile-alt text-2xl text-gray-500 group-hover:text-indigo-400 transition-colors"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Mobile</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-300 ml-1">Card Details / Phone Number</label>
+                <input type="text" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" placeholder="Enter details...">
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-2xl text-white font-bold text-lg shadow-xl shadow-emerald-500/20 transition-all transform active:scale-[0.98] mt-8">
+                Confirm & Pay Now
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

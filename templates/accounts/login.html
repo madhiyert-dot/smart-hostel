@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Smart Hostel{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+    <!-- Animated background elements -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
+
+    <div class="w-full max-w-md relative">
+        <div class="glass-card p-10 rounded-[2.5rem] shadow-2xl border border-white/10">
+            <div class="text-center mb-10">
+                <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-6 shadow-xl shadow-indigo-500/20">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Welcome Back</h1>
+                <p class="text-gray-400">Please enter your details to sign in</p>
+            </div>
+
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-300 ml-1">Username</label>
+                    <div class="relative group">
+                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-indigo-400 transition-colors"></i>
+                        <input type="text" name="username" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all" placeholder="Enter your username">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-gray-300 ml-1">Password</label>
+                        <a href="#" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">Forgot Password?</a>
+                    </div>
+                    <div class="relative group">
+                        <i class="fas fa-key absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-indigo-400 transition-colors"></i>
+                        <input type="password" name="password" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 px-1">
+                    <input type="checkbox" id="remember" class="w-4 h-4 rounded border-white/10 bg-white/5 text-indigo-600 focus:ring-indigo-500">
+                    <label for="remember" class="text-sm text-gray-400">Remember me for 30 days</label>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 rounded-2xl text-white font-bold text-lg shadow-xl shadow-indigo-500/20 transition-all transform active:scale-[0.98]">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-8 text-center text-gray-400 text-sm">
+                Don't have an account? 
+                <a href="{% url 'register' %}" class="text-indigo-400 font-bold hover:text-indigo-300 transition-colors">Sign Up</a>
+            </div>
+        </div>
+        
+        <!-- Quick links -->
+        <div class="mt-8 flex justify-center gap-6 text-gray-500 text-xs">
+            <a href="{% url 'home' %}" class="hover:text-gray-300 transition-colors">Back to Home</a>
+            <span>•</span>
+            <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
+            <span>•</span>
+            <a href="#" class="hover:text-gray-300 transition-colors">Help Center</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
